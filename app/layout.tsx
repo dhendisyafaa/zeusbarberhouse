@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { AppQueryProvider } from "@/components/app-query-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteConfig, siteVerification } from "@/lib/site-config";
 import "./globals.css";
 
 const defaultTitle = `${siteConfig.name} | ${siteConfig.tagline}`;
+const googleAnalyticsId = process.env["NEXT_PUBLIC_GA_ID"]?.trim();
 
 const verification: NonNullable<Metadata["verification"]> = {};
 
@@ -108,6 +110,26 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground">
+        {googleAnalyticsId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`}
+              strategy="afterInteractive"
+            />
+            <Script
+              id="google-analytics"
+              strategy="afterInteractive"
+              dangerouslySetInnerHTML={{
+                __html: `
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${googleAnalyticsId}');
+                `,
+              }}
+            />
+          </>
+        ) : null}
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
