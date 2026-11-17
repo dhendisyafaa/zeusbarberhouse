@@ -14,9 +14,7 @@ export async function getPaymentOptionImageStorage() {
 
 export async function createPaymentOptionImageSignedUrl(imagePath: string) {
   const storage = await getPaymentOptionImageStorage();
-  const { data, error } = await storage.createSignedUrl(imagePath, 600, {
-    transform: { width: 480, height: 480, resize: 'contain', quality: 85 },
-  });
+  const { data, error } = await storage.createSignedUrl(imagePath, 600);
   if (error) {
     const storageError = error as { status?: number; statusCode?: string; code?: string };
     if (storageError.status === 404 || storageError.statusCode === '404' || storageError.code === 'NoSuchKey') {

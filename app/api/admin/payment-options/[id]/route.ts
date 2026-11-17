@@ -27,7 +27,7 @@ export async function PATCH(
     const existing = await db.orm.public.PaymentOption.first({ id });
     if (!existing) throw notFound('Opsi pembayaran');
 
-    const { input, file, bytes, storageBytes } = await readPaymentOptionUpload(request);
+    const { input, file, bytes } = await readPaymentOptionUpload(request);
     if (input.method === 'BANK_TRANSFER' && file) {
       throw validationError('Gambar hanya dapat digunakan untuk metode QRIS');
     }
@@ -35,11 +35,12 @@ export async function PATCH(
       throw validationError('Gambar QRIS wajib diunggah');
     }
 
-    if (file && bytes && storageBytes) {
+    if (file && bytes) {
       storage = await getPaymentOptionImageStorage();
-      newPath = `${crypto.randomUUID()}.webp`;
-      const { error } = await storage.upload(newPath, storageBytes, {
-        contentType: 'image/webp',
+      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+      newPath = `${crypto.randomUUID()}.${extension}`;
+      const { error } = await storage.upload(newPath, bytes, {
+        contentType: file.type,
         upsert: false,
       });
       if (error) throw error;

@@ -4,7 +4,6 @@ import {
   HAIRCUT_IMAGE_MAX_BYTES,
   HAIRCUT_IMAGE_TYPES,
 } from '@/lib/supabase/haircut-images';
-import { compressImageForStorage } from './compress-image';
 
 const MAX_REQUEST_BYTES = HAIRCUT_IMAGE_MAX_BYTES + 64 * 1024;
 const FILE_SIGNATURES: Record<string, (bytes: Uint8Array) => boolean> = {
@@ -48,7 +47,7 @@ export async function readHaircutModelUpload(
     throw unprocessable('Gambar wajib diunggah');
   }
   if (file && (file.size <= 0 || file.size > HAIRCUT_IMAGE_MAX_BYTES)) {
-    throw unprocessable('Ukuran gambar harus lebih dari 0 dan maksimal 3 MB');
+    throw unprocessable('Ukuran gambar harus lebih dari 0 dan maksimal 5 MB');
   }
   if (file && !(HAIRCUT_IMAGE_TYPES as readonly string[]).includes(file.type)) {
     throw validationError('Gambar harus berformat JPEG, PNG, atau WebP');
@@ -63,6 +62,5 @@ export async function readHaircutModelUpload(
     throw validationError('Isi file tidak sesuai dengan tipe gambar yang diizinkan');
   }
 
-  const storageBytes = file && bytes ? await compressImageForStorage(bytes) : null;
-  return { input, file, bytes, storageBytes };
+  return { input, file, bytes };
 }

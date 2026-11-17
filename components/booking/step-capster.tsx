@@ -61,6 +61,7 @@ export function StepCapster({
                       src={capster.photoUrl}
                       alt={capster.name}
                       fill
+                      unoptimized
                       className="object-cover"
                     />
                   ) : (

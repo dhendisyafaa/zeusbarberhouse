@@ -9,9 +9,8 @@ import { payloadTooLarge, validationError } from "@/lib/api/errors";
 import { assertSameOrigin } from "@/lib/api/request";
 import { getPrivateStorageBucket } from "@/lib/supabase/private-storage";
 import { db } from "@/src/prisma/db";
-import { compressImageForStorage } from "@/lib/uploads/compress-image";
 
-const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024;
+const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024; // 5 MB
 const MAX_REQUEST_SIZE_BYTES = MAX_FILE_SIZE_BYTES + 64 * 1024;
 const BUCKET_NAME = "payment-proofs";
 const FILE_TYPES = {
@@ -118,7 +117,7 @@ export async function POST(
     }
 
     if (file.size <= 0 || file.size > MAX_FILE_SIZE_BYTES) {
-      throw unprocessable("Ukuran file harus lebih dari 0 dan maksimal 3 MB");
+      throw unprocessable("Ukuran file harus lebih dari 0 dan maksimal 5 MB");
     }
 
     const fileType = Object.entries(FILE_TYPES).find(
@@ -133,14 +132,13 @@ export async function POST(
       );
     }
 
-    const storageBytes = await compressImageForStorage(bytes);
-    const storagePath = `${id}/${crypto.randomUUID()}.webp`;
+    const storagePath = `${id}/${crypto.randomUUID()}.${fileType.extension}`;
     const storage = await getPrivateStorageBucket(BUCKET_NAME, {
-      fileSizeLimit: "3MB",
+      fileSizeLimit: "5MB",
       allowedMimeTypes: Object.keys(FILE_TYPES),
     });
-    const { error: uploadError } = await storage.upload(storagePath, storageBytes, {
-      contentType: "image/webp",
+    const { error: uploadError } = await storage.upload(storagePath, bytes, {
+      contentType: file.type,
       upsert: false,
     });
     if (uploadError) throw uploadError;

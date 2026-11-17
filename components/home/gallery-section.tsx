@@ -48,6 +48,7 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
                     src={item.imageUrl}
                     alt={item.title}
                     fill
+                    unoptimized
                     className="object-cover transition duration-500 group-hover:scale-105"
                   />
                 ) : (

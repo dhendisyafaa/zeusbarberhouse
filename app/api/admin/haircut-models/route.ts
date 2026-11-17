@@ -43,14 +43,15 @@ export async function POST(request: NextRequest) {
 
   try {
     await requireAdmin(request);
-    const { input, file, bytes, storageBytes } = await readHaircutModelUpload(request, { requireImage: true });
-    if (!file || !bytes || !storageBytes) throw new Error('Required haircut image was not parsed');
+    const { input, file, bytes } = await readHaircutModelUpload(request, { requireImage: true });
+    if (!file || !bytes) throw new Error('Required haircut image was not parsed');
     storage = await getHaircutImageStorage();
-    const uploadedPath = `${crypto.randomUUID()}.webp`;
+    const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+    const uploadedPath = `${crypto.randomUUID()}.${extension}`;
     storagePath = uploadedPath;
 
-    const { error: uploadError } = await storage.upload(uploadedPath, storageBytes, {
-      contentType: 'image/webp',
+    const { error: uploadError } = await storage.upload(uploadedPath, bytes, {
+      contentType: file.type,
       upsert: false,
     });
     if (uploadError) throw uploadError;

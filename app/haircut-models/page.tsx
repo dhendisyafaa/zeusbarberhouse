@@ -51,6 +51,7 @@ export default async function HaircutModelsPage() {
                       src={model.imageUrl}
                       alt={model.title}
                       fill
+                      unoptimized
                       className="object-cover"
                     />
                   ) : (

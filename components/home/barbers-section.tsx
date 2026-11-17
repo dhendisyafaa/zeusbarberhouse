@@ -60,6 +60,7 @@ export function BarbersSection({ barbers }: { barbers: HomeBarber[] }) {
                           src={barber.photoUrl}
                           alt={barber.name}
                           fill
+                          unoptimized
                           className="object-cover"
                         />
                       ) : (

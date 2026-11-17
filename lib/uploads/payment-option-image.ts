@@ -4,7 +4,6 @@ import {
   PAYMENT_OPTION_IMAGE_TYPES,
 } from '@/lib/supabase/payment-options';
 import { paymentOptionInputSchema } from '@/lib/schemas/payment-option.schema';
-import { compressImageForStorage } from './compress-image';
 
 const MAX_REQUEST_BYTES = PAYMENT_OPTION_IMAGE_MAX_BYTES + 64 * 1024;
 const FILE_SIGNATURES: Record<string, (bytes: Uint8Array) => boolean> = {
@@ -64,6 +63,5 @@ export async function readPaymentOptionUpload(request: Request) {
     throw validationError('Isi file tidak sesuai dengan tipe gambar yang diizinkan');
   }
 
-  const storageBytes = file && bytes ? await compressImageForStorage(bytes) : null;
-  return { input, file, bytes, storageBytes };
+  return { input, file, bytes };
 }

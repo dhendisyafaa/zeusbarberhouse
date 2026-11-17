@@ -161,6 +161,7 @@ export function ReceiptPreviewModal({
                   src={proofUrl}
                   alt="Bukti pembayaran yang diunggah"
                   fill
+                  unoptimized
                   className="object-contain p-3"
                 />
               ) : (

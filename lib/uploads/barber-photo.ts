@@ -9,7 +9,6 @@ import {
   BARBER_PHOTO_MAX_BYTES,
   BARBER_PHOTO_TYPES,
 } from '@/lib/supabase/barber-photos';
-import { compressImageForStorage } from './compress-image';
 
 const MAX_REQUEST_BYTES = BARBER_PHOTO_MAX_BYTES + 64 * 1024;
 const FILE_SIGNATURES: Record<string, (bytes: Uint8Array) => boolean> = {
@@ -44,7 +43,6 @@ type BarberUpload<TInput> = {
   input: TInput;
   file: File | null;
   bytes: Uint8Array | null;
-  storageBytes: Buffer | null;
 };
 
 export async function readBarberUpload(
@@ -110,6 +108,5 @@ export async function readBarberUpload(
     throw validationError('Isi file tidak sesuai dengan tipe gambar yang diizinkan');
   }
 
-  const storageBytes = file && bytes ? await compressImageForStorage(bytes) : null;
-  return { input, file, bytes, storageBytes };
+  return { input, file, bytes };
 }

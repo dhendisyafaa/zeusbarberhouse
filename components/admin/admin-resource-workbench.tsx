@@ -17,7 +17,6 @@ import {
 import { AdminMembershipWorkbench } from "./admin-membership-workbench";
 import { AdminCareerWorkbench } from "./admin-career-workbench";
 import { AdminPaymentOptionsWorkbench } from "./admin-payment-options-workbench";
-import { compressImageBeforeUpload } from "@/lib/uploads/compress-image-client";
 
 type Resource =
   | "bookings"
@@ -468,9 +467,7 @@ function ResourcePage({ resource }: { resource: keyof typeof configs }) {
         for (const item of fields) {
           const value = formValues[item.name];
           if (item.type === "file") {
-            if (value instanceof File) {
-              formData.append(item.name, await compressImageBeforeUpload(value));
-            }
+            if (value instanceof File) formData.append(item.name, value);
           } else if (typeof value === "boolean") {
             formData.append(item.name, value ? "true" : "false");
           } else if (typeof value === "string") {
@@ -653,6 +650,7 @@ function ResourcePage({ resource }: { resource: keyof typeof configs }) {
                                   alt={String(row.title ?? row.name ?? "Foto")}
                                   width={112}
                                   height={72}
+                                  unoptimized
                                   className="h-16 w-24 object-cover"
                                 />
                               ) : (
@@ -788,11 +786,10 @@ function ResourcePage({ resource }: { resource: keyof typeof configs }) {
                         className={controlClass}
                       />
                       <span className="mt-1 block normal-case text-muted-foreground">
-                        {fileValue?.name
-                          ? `${fileValue.name} · JPEG, PNG, atau WebP · Maksimal ${resource === "haircut-models" ? "3" : "5"} MB`
-                          : editing
-                            ? `Pilih file untuk mengganti gambar. JPEG, PNG, atau WebP · Maksimal ${resource === "haircut-models" ? "3" : "5"} MB`
-                            : `JPEG, PNG, atau WebP · Maksimal ${resource === "haircut-models" ? "3" : "5"} MB`}
+                        {fileValue?.name ??
+                          (editing
+                            ? "Pilih file untuk mengganti gambar."
+                            : "JPEG, PNG, atau WebP - Maksimal 5 MB")}
                       </span>
                     </>
                   ) : (
