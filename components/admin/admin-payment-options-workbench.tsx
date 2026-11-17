@@ -5,6 +5,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AdminSidebar } from "./admin-sidebar";
 import { adminQueryKeys, fetchAdminData } from "@/lib/admin/queries";
+import { compressImageBeforeUpload } from "@/lib/uploads/compress-image-client";
 
 type PaymentOption = {
   id: string;
@@ -89,7 +90,7 @@ export function AdminPaymentOptionsWorkbench() {
           : "/api/admin/payment-options",
         {
           method: editingId ? "PATCH" : "POST",
-          body: optionFormData(form, qrImage),
+          body: optionFormData(form, qrImage ? await compressImageBeforeUpload(qrImage) : null),
         },
       );
       return fetchAdminDataFromResponse(response);
@@ -215,7 +216,7 @@ export function AdminPaymentOptionsWorkbench() {
                 onChange={(event) => setQrImage(event.target.files?.[0] ?? null)}
                 className="block w-full border border-border bg-background p-3 text-sm text-foreground"
               />
-              <span className="block normal-case text-muted-foreground">JPEG, PNG, atau WebP, maksimal 5 MB.</span>
+              <span className="block normal-case text-muted-foreground">JPEG, PNG, atau WebP, maksimal 5 MB. Foto akan dikompres otomatis sebelum disimpan.</span>
             </label>
           )}
           <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground md:col-span-2">
@@ -274,7 +275,7 @@ export function AdminPaymentOptionsWorkbench() {
         ) : optionsQuery.data.map((option) => (
           <article key={option.id} className="flex flex-col gap-4 border border-border bg-card p-4 sm:flex-row sm:items-center">
             {option.qrImageUrl && (
-              <Image src={option.qrImageUrl} alt={`QR ${option.label}`} width={80} height={80} unoptimized className="h-20 w-20 bg-white object-contain p-1" />
+              <Image src={option.qrImageUrl} alt={`QR ${option.label}`} width={80} height={80} className="h-20 w-20 bg-white object-contain p-1" />
             )}
             <div className="min-w-0 flex-1 text-sm">
               <div className="flex flex-wrap items-center gap-2">

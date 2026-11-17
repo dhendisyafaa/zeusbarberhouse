@@ -30,7 +30,9 @@ export async function createBarberPhotoSignedUrl(
   photoPath: string,
 ) {
   try {
-    const { data, error } = await storage.createSignedUrl(photoPath, 3600);
+    const { data, error } = await storage.createSignedUrl(photoPath, 3600, {
+      transform: { width: 640, height: 800, resize: 'cover', quality: 78 },
+    });
     if (error) {
       if (isMissingStorageObject(error)) return null;
       throw error;

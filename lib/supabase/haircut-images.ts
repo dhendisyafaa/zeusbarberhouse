@@ -2,12 +2,12 @@ import 'server-only';
 import { getPrivateStorageBucket } from './private-storage';
 
 export const HAIRCUT_IMAGE_BUCKET = 'haircut-models';
-export const HAIRCUT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const HAIRCUT_IMAGE_MAX_BYTES = 3 * 1024 * 1024;
 export const HAIRCUT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 export async function getHaircutImageStorage() {
   return getPrivateStorageBucket(HAIRCUT_IMAGE_BUCKET, {
-    fileSizeLimit: '5MB',
+    fileSizeLimit: '3MB',
     allowedMimeTypes: [...HAIRCUT_IMAGE_TYPES],
   });
 }
@@ -30,7 +30,9 @@ export async function createHaircutImageSignedUrl(
   imagePath: string,
 ) {
   try {
-    const { data, error } = await storage.createSignedUrl(imagePath, 3600);
+    const { data, error } = await storage.createSignedUrl(imagePath, 3600, {
+      transform: { width: 960, height: 720, resize: 'cover', quality: 78 },
+    });
     if (error) {
       if (isMissingStorageObject(error)) return null;
       throw error;

@@ -23,7 +23,7 @@ export async function PATCH(
     const existing = await db.orm.public.Barber.first({ id });
     if (!existing) throw notFound('Capster');
 
-    const { input, file, bytes } = await readBarberUpload(request, { requirePhoto: false });
+    const { input, file, bytes, storageBytes } = await readBarberUpload(request, { requirePhoto: false });
     if (Object.keys(input).length === 0 && !file) {
       throw validationError('Tidak ada perubahan untuk disimpan');
     }
@@ -33,12 +33,11 @@ export async function PATCH(
       if (!branch || !branch.isActive) throw notFound('Cabang');
     }
 
-    if (file && bytes) {
+    if (file && bytes && storageBytes) {
       storage = await getBarberPhotoStorage();
-      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
-      newPath = `${crypto.randomUUID()}.${extension}`;
-      const { error } = await storage.upload(newPath, bytes, {
-        contentType: file.type,
+      newPath = `${crypto.randomUUID()}.webp`;
+      const { error } = await storage.upload(newPath, storageBytes, {
+        contentType: 'image/webp',
         upsert: false,
       });
       if (error) throw error;

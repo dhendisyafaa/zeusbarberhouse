@@ -34,7 +34,9 @@ export async function GET(
     const { data, error } = await createSupabaseAdminClient()
       .storage
       .from(BUCKET_NAME)
-      .createSignedUrl(proofStoragePath, 60);
+      .createSignedUrl(proofStoragePath, 60, {
+        transform: { width: 1200, height: 900, resize: 'contain', quality: 78 },
+      });
     if (error) throw error;
 
     return ok({ url: data.signedUrl, expiresIn: 60 });

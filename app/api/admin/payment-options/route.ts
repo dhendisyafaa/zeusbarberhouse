@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
     await requireAdmin(request);
-    const { input, file, bytes } = await readPaymentOptionUpload(request);
+    const { input, file, bytes, storageBytes } = await readPaymentOptionUpload(request);
     if (input.method === 'QRIS' && (!file || !bytes)) {
       throw validationError('Gambar QRIS wajib diunggah');
     }
@@ -52,12 +52,11 @@ export async function POST(request: NextRequest) {
       throw validationError('Gambar hanya dapat digunakan untuk metode QRIS');
     }
 
-    if (file && bytes) {
+    if (file && bytes && storageBytes) {
       storage = await getPaymentOptionImageStorage();
-      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
-      uploadedPath = `${crypto.randomUUID()}.${extension}`;
-      const { error } = await storage.upload(uploadedPath, bytes, {
-        contentType: file.type,
+      uploadedPath = `${crypto.randomUUID()}.webp`;
+      const { error } = await storage.upload(uploadedPath, storageBytes, {
+        contentType: 'image/webp',
         upsert: false,
       });
       if (error) throw error;

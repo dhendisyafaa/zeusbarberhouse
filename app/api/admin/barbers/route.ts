@@ -54,23 +54,21 @@ export async function POST(request: NextRequest) {
 
   try {
     await requireAdmin(request);
-    const { input, file, bytes } = await readBarberUpload(request, {
+    const { input, file, bytes, storageBytes } = await readBarberUpload(request, {
       requirePhoto: true,
     });
-    if (!file || !bytes)
+    if (!file || !bytes || !storageBytes)
       throw new Error("Required barber photo was not parsed");
 
     const branch = await db.orm.public.Branch.first({ id: input.branchId });
     if (!branch || !branch.isActive) throw notFound("Cabang");
 
     storage = await getBarberPhotoStorage();
-    const extension =
-      file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-    const uploadedPath = `${crypto.randomUUID()}.${extension}`;
+    const uploadedPath = `${crypto.randomUUID()}.webp`;
     storagePath = uploadedPath;
 
-    const { error: uploadError } = await storage.upload(uploadedPath, bytes, {
-      contentType: file.type,
+    const { error: uploadError } = await storage.upload(uploadedPath, storageBytes, {
+      contentType: "image/webp",
       upsert: false,
     });
     if (uploadError) throw uploadError;

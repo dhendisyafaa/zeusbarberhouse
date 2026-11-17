@@ -9,6 +9,7 @@ import {
   fetchApiData,
   publicQueryKeys,
 } from "@/lib/queries/api";
+import { compressImageBeforeUpload } from "@/lib/uploads/compress-image-client";
 
 interface SoftLockModalProps {
   isOpen: boolean;
@@ -39,7 +40,7 @@ type PaymentOption = {
   qrImageUrl: string | null;
 };
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 3 * 1024 * 1024;
 const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
 export function SoftLockModal({
@@ -147,7 +148,7 @@ export function SoftLockModal({
   const uploaded = paymentMutation.isSuccess && mutationForBooking;
   const uploadError = mutationForBooking ? paymentMutation.error : null;
 
-  const chooseFile = (selected: File | null) => {
+  const chooseFile = async (selected: File | null) => {
     setFileError(null);
     if (!selected) {
       setSelectedFile(null);
@@ -163,7 +164,16 @@ export function SoftLockModal({
       setFileError({ bookingId, message: "Ukuran file maksimal 3 MB." });
       return;
     }
-    setSelectedFile({ bookingId, file: selected });
+    try {
+      const compressed = await compressImageBeforeUpload(selected);
+      setSelectedFile({ bookingId, file: compressed });
+    } catch (error) {
+      setSelectedFile(null);
+      setFileError({
+        bookingId,
+        message: error instanceof Error ? error.message : "Gambar gagal diproses.",
+      });
+    }
   };
 
   return (
@@ -337,7 +347,6 @@ export function SoftLockModal({
                               alt={`Kode QR ${option.label}`}
                               width={240}
                               height={240}
-                              unoptimized
                               className="mx-auto h-56 w-56 bg-white object-contain p-2"
                             />
                           ) : (
@@ -359,7 +368,7 @@ export function SoftLockModal({
               )}
             </section>
             <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Bukti pembayaran (JPEG, PNG, WebP · maks. 5 MB)
+              Bukti pembayaran (JPEG, PNG, WebP · maks. 3 MB)
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -370,7 +379,7 @@ export function SoftLockModal({
               />
               {file && (
                 <span className="mt-2 block normal-case text-foreground">
-                  {file.name}
+                  {file.name} · dikompres otomatis sebelum dikirim
                 </span>
               )}
             </label>
