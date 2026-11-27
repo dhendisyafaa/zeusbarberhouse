@@ -12,10 +12,14 @@ import { Footer } from "@/components/home/footer";
 import { StructuredData } from "@/components/seo/structured-data";
 import { getHomePageData } from "@/lib/public-data";
 import { buildSiteStructuredData } from "@/lib/structured-data";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export default async function Home() {
   await connection();
-  const data = await getHomePageData();
+  const [data, settings] = await Promise.all([
+    getHomePageData(),
+    getSiteSettings(),
+  ]);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
@@ -23,27 +27,29 @@ export default async function Home() {
         data={buildSiteStructuredData({
           branches: data.branches,
           services: data.services,
+          settings,
         })}
       />
-      <Navbar />
+      <Navbar logoUrl={settings.logoUrl} />
       <main className="flex-1 w-full flex flex-col">
         <HeroSection
           branchCount={data.branches.length}
           barberCount={data.barberCount}
+          logoUrl={settings.logoUrl}
         />
         <CheckerboardDivider variant="crimson" />
         <ServicesSection services={data.services} />
         <BarbersSection barbers={data.barbers} />
-        <GallerySection items={[]} />
+        <GallerySection items={data.haircutModels} />
         <BranchesSection branches={data.branches} />
         <MembershipSection
           pointsPerCompletedBooking={data.pointsPerCompletedBooking}
         />
-        <FeedbackSection />
+        <FeedbackSection whatsappUrl={settings.whatsappUrl} />
       </main>
 
       {/* Footer */}
-      <Footer />
+      <Footer settings={settings} />
     </div>
   );
 }

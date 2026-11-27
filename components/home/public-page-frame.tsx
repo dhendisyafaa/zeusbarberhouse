@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
+import { connection } from 'next/server';
 import { Navbar } from './navbar';
 import { Footer } from './footer';
+import { getSiteSettings } from '@/lib/site-settings';
 
-export function PublicPageFrame({ children }: { children: ReactNode }) {
+export async function PublicPageFrame({ children }: { children: ReactNode }) {
+  await connection();
+  const settings = await getSiteSettings();
+
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
-      <Navbar />
+      <Navbar logoUrl={settings.logoUrl} />
       <main className="w-full flex-1 pt-20">{children}</main>
-      <Footer />
+      <Footer settings={settings} />
     </div>
   );
 }

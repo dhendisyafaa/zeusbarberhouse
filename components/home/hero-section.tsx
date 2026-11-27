@@ -5,9 +5,11 @@ import { ArrowDown, Calendar, MapPin } from "lucide-react";
 export function HeroSection({
   branchCount,
   barberCount,
+  logoUrl,
 }: {
   branchCount: number;
   barberCount: number;
+  logoUrl: string;
 }) {
   return (
     <section className="hero-surface relative flex min-h-[680px] items-center overflow-hidden pt-28 sm:min-h-[760px]">
@@ -46,10 +48,11 @@ export function HeroSection({
         <div className="relative mx-auto flex aspect-square w-full max-w-[420px] items-center justify-center rounded-[2.5rem] border border-border bg-card/70 p-10 shadow-[0_24px_70px_-35px_var(--shadow)]">
           <div className="absolute inset-5 rounded-[2rem] border border-primary/20" />
           <Image
-            src="/zeus-logo.jpg"
+            src={logoUrl}
             alt="Zeus Barberhouse"
             fill
             sizes="(max-width: 1024px) 90vw, 420px"
+            unoptimized
             className="relative z-10 object-contain p-20 sm:p-24"
             priority
           />

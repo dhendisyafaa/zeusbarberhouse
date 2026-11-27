@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   LayoutGrid,
   Receipt,
@@ -18,12 +18,15 @@ import {
   BriefcaseBusiness,
   BadgeDollarSign,
   CreditCard,
+  Settings,
   LogOut,
   Menu,
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { fetchApiData, publicQueryKeys } from "@/lib/queries/api";
+import type { SiteSettingsData } from "@/lib/site-settings-types";
 
 interface AdminSidebarProps {
   activeTab?: string;
@@ -37,6 +40,13 @@ export function AdminSidebar({
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const siteSettingsQuery = useQuery({
+    queryKey: publicQueryKeys.siteSettings,
+    queryFn: () =>
+      fetchApiData<SiteSettingsData>("/api/public/site-settings"),
+    staleTime: 30 * 60 * 1000,
+  });
+  const logoUrl = siteSettingsQuery.data?.logoUrl ?? "/zeus-logo.jpg";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -133,6 +143,12 @@ export function AdminSidebar({
       icon: BriefcaseBusiness,
       href: "/admin/career",
     },
+    {
+      id: "site-settings",
+      label: "Site Settings",
+      icon: Settings,
+      href: "/admin/site-settings",
+    },
   ];
 
   return (
@@ -167,9 +183,10 @@ export function AdminSidebar({
             <Link href="/" className="flex items-center gap-2 group">
               <div className="relative h-8 w-8 overflow-hidden border border-border bg-background shrink-0">
                 <Image
-                  src="/zeus-logo.jpg"
+                  src={logoUrl}
                   alt="Zeus BarberHouse"
                   fill
+                  unoptimized
                   className="object-cover"
                   priority
                 />
@@ -183,6 +200,11 @@ export function AdminSidebar({
                 </span>
               </div>
             </Link>
+            {siteSettingsQuery.error && (
+              <p role="alert" className="mt-2 text-[10px] text-destructive">
+                Logo situs gagal dimuat.
+              </p>
+            )}
           </div>
 
           {/* System Live Status */}

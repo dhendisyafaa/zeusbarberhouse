@@ -6,6 +6,7 @@ import type {
   ServiceDistributionItem,
   WeeklyTrendItem,
 } from '@/components/admin/admin-types';
+import type { SiteSettingsData } from '@/lib/site-settings-types';
 
 export type AdminResource =
   | 'branches'
@@ -80,6 +81,7 @@ export const adminQueryKeys = {
   paymentOptions: {
     all: ['admin', 'payment-options'] as const,
   },
+  siteSettings: ['admin', 'site-settings'] as const,
   paymentProof: (bookingId: string) => ['admin', 'bookings', bookingId, 'payment-proof'] as const,
 };
 
@@ -164,6 +166,10 @@ export function fetchAdminPaymentProof(bookingId: string) {
   return fetchAdminData<{ url: string }>(
     `/api/admin/bookings/${encodeURIComponent(bookingId)}/payment-proof`,
   );
+}
+
+export function fetchAdminSiteSettings() {
+  return fetchAdminData<SiteSettingsData>('/api/admin/site-settings');
 }
 
 export function fetchAdminReportSummary(branchId: string) {

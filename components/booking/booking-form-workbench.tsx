@@ -79,7 +79,11 @@ function todayInBandung() {
   );
 }
 
-export function BookingFormWorkbench() {
+export function BookingFormWorkbench({
+  whatsappUrl,
+}: {
+  whatsappUrl: string | null;
+}) {
   const searchParams = useSearchParams();
   const [selectedBranchKey, setSelectedBranchKey] = useState(
     searchParams.get("branch") ?? "",
@@ -481,6 +485,7 @@ export function BookingFormWorkbench() {
             totalDurationMinutes={totalDuration}
             onSubmit={handleCreateBooking}
             isValidToSubmit={isValidToSubmit}
+            whatsappUrl={whatsappUrl}
           />
         </div>
       </div>

@@ -15,7 +15,7 @@ const navLinks = [
   { name: "Kritik & Saran", href: "/#kritik" },
 ];
 
-export function Navbar() {
+export function Navbar({ logoUrl }: { logoUrl: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -23,11 +23,12 @@ export function Navbar() {
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="relative h-9 w-28">
           <Image
-            src="/zeus-logo.jpg"
+            src={logoUrl}
             alt="Zeus Barberhouse Logo"
             fill
             priority
             sizes="112px"
+            unoptimized
             className="object-contain opacity-85"
           />
         </Link>

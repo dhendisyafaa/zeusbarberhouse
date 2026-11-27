@@ -1,4 +1,5 @@
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
+import type { SiteSettingsData } from "@/lib/site-settings-types";
 
 type BranchInput = {
   slug: string;
@@ -30,15 +31,28 @@ const dayNames = [
 export function buildSiteStructuredData({
   branches = [],
   services = [],
+  settings,
 }: {
   branches?: BranchInput[];
   services?: ServiceInput[];
+  settings?: Pick<
+    SiteSettingsData,
+    "logoUrl" | "instagramUrl" | "tiktokUrl" | "facebookUrl" | "whatsappUrl"
+  >;
 }) {
   const organizationId = `${siteConfig.url}/#organization`;
   const websiteId = `${siteConfig.url}/#website`;
   const sameAs = Array.from(
     new Set(
-      Object.values(siteConfig.social).filter(
+      (settings
+        ? [
+            settings.instagramUrl,
+            settings.tiktokUrl,
+            settings.facebookUrl,
+            settings.whatsappUrl,
+          ]
+        : Object.values(siteConfig.social)
+      ).filter(
         (value): value is string =>
           typeof value === "string" && /^https?:\/\//i.test(value),
       ),
@@ -66,8 +80,8 @@ export function buildSiteStructuredData({
     "@id": organizationId,
     name: siteConfig.name,
     url: siteConfig.url,
-    logo: absoluteUrl(siteConfig.logo),
-    image: absoluteUrl(siteConfig.logo),
+    logo: settings?.logoUrl ?? absoluteUrl(siteConfig.logo),
+    image: settings?.logoUrl ?? absoluteUrl(siteConfig.logo),
     description: siteConfig.description,
     slogan: siteConfig.tagline,
     ...(sameAs.length > 0 ? { sameAs } : {}),
@@ -120,7 +134,7 @@ export function buildSiteStructuredData({
     "@id": `${siteConfig.url}/#branch-${branch.slug}`,
     name: `${siteConfig.name} ${branch.name}`,
     url: absoluteUrl("/branches"),
-    image: absoluteUrl(siteConfig.logo),
+    image: settings?.logoUrl ?? absoluteUrl(siteConfig.logo),
     ...(branch.phone ? { telephone: branch.phone } : {}),
     ...(branch.mapsUrl ? { hasMap: branch.mapsUrl } : {}),
     address: {

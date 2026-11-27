@@ -15,6 +15,7 @@ interface BookingSummarySlipProps {
   totalDurationMinutes: number;
   onSubmit: () => void;
   isValidToSubmit: boolean;
+  whatsappUrl: string | null;
 }
 
 export function BookingSummarySlip({
@@ -26,9 +27,9 @@ export function BookingSummarySlip({
   totalDurationMinutes,
   onSubmit,
   isValidToSubmit,
+  whatsappUrl,
 }: BookingSummarySlipProps) {
   const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
-  const whatsappUrl = process.env.NEXT_PUBLIC_WA_URL;
   const bookingHelpUrl = whatsappUrl
     ? `${whatsappUrl}${whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent("'Halo min, saya [nama kamu] izin bertanya'")}`
     : undefined;

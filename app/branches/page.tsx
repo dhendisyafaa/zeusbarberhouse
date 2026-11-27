@@ -5,6 +5,7 @@ import { PublicPageFrame } from "@/components/home/public-page-frame";
 import { StructuredData } from "@/components/seo/structured-data";
 import { getHomePageData } from "@/lib/public-data";
 import { buildSiteStructuredData } from "@/lib/structured-data";
+import { getSiteSettings } from "@/lib/site-settings";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
@@ -25,11 +26,14 @@ export const metadata: Metadata = {
 
 export default async function BranchesPage() {
   await connection();
-  const { branches } = await getHomePageData();
+  const [{ branches }, settings] = await Promise.all([
+    getHomePageData(),
+    getSiteSettings(),
+  ]);
 
   return (
     <PublicPageFrame>
-      <StructuredData data={buildSiteStructuredData({ branches })} />
+      <StructuredData data={buildSiteStructuredData({ branches, settings })} />
       <BranchesSection branches={branches} />
     </PublicPageFrame>
   );

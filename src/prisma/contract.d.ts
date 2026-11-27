@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'0d4f032bbac2279e0713649424c67be93a08b3a09ddd6eb6390e44d1bf92cec4'>;
+  StorageHashBase<'7b381d48495f4e056d8a8a838ec74051195f9e11aa5b0619f72a1d3671ab54bd'>;
 export type ExecutionHash =
-  ExecutionHashBase<'281670a8163c7aa65df42c39a2c212b128269d56a6b5c2a99ed41d66ebebc57b'>;
+  ExecutionHashBase<'591952b0441575b07f687694aee0bdd6b66eb78f83d8a7b936cd8fc598e978aa'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -876,6 +876,16 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['SiteContent']['updatedAt'];
     readonly [RelationKeys]?: never;
   };
+  export type public_SiteSetting = {
+    facebookUrl: FieldOutputTypes['public']['SiteSetting']['facebookUrl'];
+    id: FieldOutputTypes['public']['SiteSetting']['id'];
+    instagramUrl: FieldOutputTypes['public']['SiteSetting']['instagramUrl'];
+    logoPath: FieldOutputTypes['public']['SiteSetting']['logoPath'];
+    tiktokUrl: FieldOutputTypes['public']['SiteSetting']['tiktokUrl'];
+    updatedAt: FieldOutputTypes['public']['SiteSetting']['updatedAt'];
+    whatsappPhone: FieldOutputTypes['public']['SiteSetting']['whatsappPhone'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Transaction = {
     bookingId: FieldOutputTypes['public']['Transaction']['bookingId'];
     branchId: FieldOutputTypes['public']['Transaction']['branchId'];
@@ -937,6 +947,7 @@ export declare const models: {
     Profile: Models.public_Profile;
     Service: Models.public_Service;
     SiteContent: Models.public_SiteContent;
+    SiteSetting: Models.public_SiteSetting;
     Transaction: Models.public_Transaction;
     TransactionItem: Models.public_TransactionItem;
   };
@@ -3141,6 +3152,61 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly SiteSetting: {
+              columns: {
+                readonly facebookUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'default'>;
+                  };
+                  readonly many: false;
+                };
+                readonly instagramUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly logoPath: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tiktokUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly whatsappPhone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Transaction: {
               columns: {
                 readonly bookingId: {
@@ -3518,6 +3584,10 @@ type ContractBase = Omit<
     readonly SiteContent: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SiteContent';
+    };
+    readonly SiteSetting: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SiteSetting';
     };
     readonly Transaction: {
       readonly namespace: 'public' & NamespaceId;
@@ -5670,6 +5740,56 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SiteSetting: {
+            readonly fields: {
+              readonly facebookUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly instagramUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly logoPath: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tiktokUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly whatsappPhone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'SiteSetting';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly facebookUrl: { readonly column: 'facebookUrl' };
+                readonly id: { readonly column: 'id' };
+                readonly instagramUrl: { readonly column: 'instagramUrl' };
+                readonly logoPath: { readonly column: 'logoPath' };
+                readonly tiktokUrl: { readonly column: 'tiktokUrl' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly whatsappPhone: { readonly column: 'whatsappPhone' };
+              };
+            };
+          };
           readonly Transaction: {
             readonly fields: {
               readonly bookingId: {
@@ -6794,6 +6914,23 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'SiteContent';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SiteSetting';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

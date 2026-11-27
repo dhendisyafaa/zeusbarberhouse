@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 
-type Service = {
+export type ServiceListItem = {
   id: string;
   name: string;
   description: string | null;
@@ -9,7 +9,50 @@ type Service = {
   priceRupiah: number;
 };
 
-export function ServicesSection({ services }: { services: Service[] }) {
+export function ServiceCard({ service }: { service: ServiceListItem }) {
+  return (
+    <article className="flex flex-col justify-between rounded-3xl border border-border bg-card p-6 transition-colors hover:border-primary">
+      <div>
+        <div className="mb-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <span className="font-bold uppercase tracking-wider text-primary">
+            LAYANAN ZEUS
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Clock className="h-3.5 w-3.5" />
+            {service.durationMinutes} menit
+          </span>
+        </div>
+        <h3 className="mb-2 font-heading text-xl font-bold uppercase text-foreground">
+          {service.name}
+        </h3>
+        <p className="min-h-12 text-sm leading-relaxed text-muted-foreground">
+          {service.description ||
+            "Layanan tersedia untuk booking di cabang Zeus."}
+        </p>
+      </div>
+      <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+        <div>
+          <span className="block text-[10px] font-semibold uppercase text-muted-foreground">
+            Harga
+          </span>
+          <span className="font-heading text-xl font-bold text-foreground">
+            Rp {service.priceRupiah.toLocaleString("id-ID")}
+          </span>
+        </div>
+        <Link
+          href={`/booking?service=${encodeURIComponent(service.id)}`}
+          className="inline-flex items-center gap-1 border border-primary bg-primary px-4 py-3 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:bg-foreground hover:text-background"
+        >
+          <CheckCircle2 className="h-3.5 w-3.5" />
+          PILIH
+          <ArrowRight className="h-3 w-3" />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+export function ServicesSection({ services }: { services: ServiceListItem[] }) {
   return (
     <section
       id="pricelist"
@@ -32,57 +75,25 @@ export function ServicesSection({ services }: { services: Service[] }) {
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
-              <article
-                key={service.id}
-                className="flex flex-col justify-between rounded-3xl border border-border bg-card p-6 transition-colors hover:border-primary"
-              >
-                <div>
-                  <div className="mb-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                    <span className="font-bold uppercase tracking-wider text-primary">
-                      LAYANAN ZEUS
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" />
-                      {service.durationMinutes} menit
-                    </span>
-                  </div>
-                  <h3 className="mb-2 font-heading text-xl font-bold uppercase text-foreground">
-                    {service.name}
-                  </h3>
-                  <p className="min-h-12 text-sm leading-relaxed text-muted-foreground">
-                    {service.description ||
-                      "Layanan tersedia untuk booking di cabang Zeus."}
-                  </p>
-                </div>
-                <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
-                  <div>
-                    <span className="block text-[10px] font-semibold uppercase text-muted-foreground">
-                      Harga
-                    </span>
-                    <span className="font-heading text-xl font-bold text-foreground">
-                      Rp {service.priceRupiah.toLocaleString("id-ID")}
-                    </span>
-                  </div>
-                  <Link
-                    href={`/booking?service=${encodeURIComponent(service.id)}`}
-                    className="inline-flex items-center gap-1 border border-primary bg-primary px-4 py-3 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:bg-foreground hover:text-background"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    PILIH
-                    <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              </article>
+              <ServiceCard key={service.id} service={service} />
             ))}
           </div>
         )}
 
-        <Link
-          href="/haircut-models"
-          className="self-start border-b border-primary pb-1 text-sm font-bold uppercase tracking-wide text-foreground hover:text-muted-foreground"
-        >
-          Lihat inspirasi model rambut →
-        </Link>
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <Link
+            href="/services"
+            className="border-b border-primary pb-1 text-sm font-bold uppercase tracking-wide text-foreground hover:text-muted-foreground"
+          >
+            Lihat semua layanan →
+          </Link>
+          <Link
+            href="/haircut-models"
+            className="border-b border-primary pb-1 text-sm font-bold uppercase tracking-wide text-foreground hover:text-muted-foreground"
+          >
+            Lihat inspirasi model rambut →
+          </Link>
+        </div>
       </div>
     </section>
   );

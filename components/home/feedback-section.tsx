@@ -1,8 +1,6 @@
 import { MessageCircle } from "lucide-react";
 
-export function FeedbackSection() {
-  const whatsappUrl = process.env.NEXT_PUBLIC_WA_URL;
-
+export function FeedbackSection({ whatsappUrl }: { whatsappUrl: string | null }) {
   return (
     <section id="kritik" className="w-full border-t border-border bg-background py-24">
       <div className="mx-auto max-w-3xl px-5 text-center sm:px-8">

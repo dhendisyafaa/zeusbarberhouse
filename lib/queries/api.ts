@@ -31,10 +31,12 @@ export async function fetchApiData<T>(url: string, init?: RequestInit): Promise<
 
 export const publicQueryKeys = {
   services: ['public', 'services'] as const,
+  servicePages: ['public', 'services', 'pages'] as const,
   branches: ['public', 'branches'] as const,
   paymentOptions: ['public', 'payment-options'] as const,
   barbers: (branchId: string) => ['public', 'barbers', { branchId }] as const,
   vacancies: ['public', 'vacancies'] as const,
+  siteSettings: ['public', 'site-settings'] as const,
   availability: (branchId: string, barberId: string, date: string, duration: number) =>
     ['public', 'availability', { branchId, barberId, date, duration }] as const,
 };

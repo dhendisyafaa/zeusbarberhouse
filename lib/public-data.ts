@@ -4,20 +4,23 @@ import {
   createHaircutImageSignedUrl,
   getHaircutImageStorage,
 } from "@/lib/supabase/haircut-images";
+import { getPublicServicesPage } from "@/lib/public-services";
+
+const HOME_SERVICE_PREVIEW_LIMIT = 3;
 
 function formatMinute(minute: number) {
   return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 }
 
 export async function getHomePageData() {
-  const [services, branches, barbers, membershipPolicy] = await Promise.all([
-    db.orm.public.Service.where({ isActive: true })
-      .orderBy([
-        (service) => service.sortOrder.asc(),
-        (service) => service.name.asc(),
-      ])
-      .select("id", "name", "description", "priceRupiah", "durationMinutes")
-      .all(),
+  const [
+    servicesPage,
+    branches,
+    barbers,
+    membershipPolicy,
+    haircutModels,
+  ] = await Promise.all([
+    getPublicServicesPage(1, HOME_SERVICE_PREVIEW_LIMIT),
     db.orm.public.Branch.where({ isActive: true })
       .include("schedules")
       .orderBy((branch) => branch.name.asc())
@@ -26,10 +29,12 @@ export async function getHomePageData() {
     db.orm.public.MembershipPointPolicy.select(
       "pointsPerCompletedBooking",
     ).first({ id: "default" }),
+    getPublicHaircutModels(),
   ]);
 
   return {
-    services,
+    services: servicesPage.items,
+    haircutModels,
     branches: branches.map((branch) => ({
       id: branch.id,
       slug: branch.slug,

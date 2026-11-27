@@ -459,3 +459,15 @@ model SiteContent {
 
   @@index([isPublished])
 }
+
+model SiteSetting {
+  id            String             @id @default("default")
+  instagramUrl  String?
+  tiktokUrl     String?
+  facebookUrl   String?
+  whatsappPhone String?
+  logoPath      String?
+  updatedAt     temporal.UpdatedAt
+
+  @@rls
+}

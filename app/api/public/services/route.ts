@@ -1,13 +1,22 @@
-import { db } from '@/src/prisma/db';
+import type { NextRequest } from 'next/server';
 import { ok, handleError } from '@/lib/api/response';
+import { parsePagination } from '@/lib/api/pagination';
+import {
+  getPublicServices,
+  getPublicServicesPage,
+} from '@/lib/public-services';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const services = await db.orm.public.Service
-      .where({ isActive: true })
-      .orderBy([(service) => service.sortOrder.asc(), (service) => service.name.asc()])
-      .all();
-    return ok(services);
+    const hasPaginationParams =
+      request.nextUrl.searchParams.has('page') ||
+      request.nextUrl.searchParams.has('limit');
+    if (!hasPaginationParams) {
+      return ok(await getPublicServices());
+    }
+
+    const { page, limit } = parsePagination(request);
+    return ok(await getPublicServicesPage(page, limit));
   } catch (error) {
     return handleError(error);
   }
