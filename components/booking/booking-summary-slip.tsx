@@ -28,6 +28,10 @@ export function BookingSummarySlip({
   isValidToSubmit,
 }: BookingSummarySlipProps) {
   const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
+  const whatsappUrl = process.env.NEXT_PUBLIC_WA_URL;
+  const bookingHelpUrl = whatsappUrl
+    ? `${whatsappUrl}${whatsappUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent("'Halo min, saya [nama kamu] izin bertanya'")}`
+    : undefined;
 
   return (
     <aside className="lg:col-span-4 sticky top-24 flex flex-col gap-4">
@@ -164,12 +168,14 @@ export function BookingSummarySlip({
             Hubungi WhatsApp admin
           </span>
         </div>
-        <Link
-          href="https://wa.me/083125271804?text=%27Halo%20min,%20saya%20[nama%20kamu]%20izin%20bertanya%27"
-          className="border border-border bg-background px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-foreground transition-colors hover:border-primary"
-        >
-          Hubungi admin
-        </Link>
+        {bookingHelpUrl && (
+          <Link
+            href={bookingHelpUrl}
+            className="border border-border bg-background px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-foreground transition-colors hover:border-primary"
+          >
+            Hubungi admin
+          </Link>
+        )}
       </div>
     </aside>
   );

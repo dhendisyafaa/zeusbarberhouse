@@ -1,7 +1,7 @@
 import { MessageCircle } from "lucide-react";
 
 export function FeedbackSection() {
-  const whatsappUrl = process.env.NEXT_PUBLIC_WA_URL || "https://wa.me/6283125271804";
+  const whatsappUrl = process.env.NEXT_PUBLIC_WA_URL;
 
   return (
     <section id="kritik" className="w-full border-t border-border bg-background py-24">
@@ -13,15 +13,17 @@ export function FeedbackSection() {
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
           Bantu kami menjadi lebih baik. Sampaikan pengalamanmu langsung kepada tim Zeus.
         </p>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-primary-foreground transition hover:bg-primary-hover"
-        >
-          <MessageCircle className="h-4 w-4" />
-          Kirim Masukan via WhatsApp
-        </a>
+        {whatsappUrl && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-primary-foreground transition hover:bg-primary-hover"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Kirim Masukan via WhatsApp
+          </a>
+        )}
       </div>
     </section>
   );
