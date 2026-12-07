@@ -298,6 +298,110 @@ export async function markBookingAwaitingConfirmation(
   return updated;
 }
 
+export async function confirmCashBooking(
+  bookingId: string,
+  paymentOptionId: string,
+) {
+  const booking = await db.orm.public.Booking.first({ id: bookingId });
+  if (!booking) throw notFound('Booking');
+
+  if (booking.status !== 'PENDING_PAYMENT') {
+    throw unprocessable(
+      `Pembayaran cash hanya dapat dipilih saat status booking adalah PENDING_PAYMENT. Status saat ini: ${booking.status}`,
+    );
+  }
+
+  if (booking.holdExpiresAt && booking.holdExpiresAt <= new Date()) {
+    const now = new Date();
+    await db.transaction(async (tx) => {
+      const expired = await tx.orm.public.Booking
+        .where({ id: bookingId, status: 'PENDING_PAYMENT' })
+        .where((row) => row.holdExpiresAt.lte(now))
+        .updateAndCount({ status: 'CANCELLED' });
+      if (expired > 0) {
+        await tx.orm.public.BookingStatusEvent.create({
+          bookingId,
+          fromStatus: 'PENDING_PAYMENT',
+          toStatus: 'CANCELLED',
+          note: 'Soft-lock kedaluwarsa secara otomatis',
+        });
+      }
+    });
+    throw unprocessable('Waktu pembayaran telah habis. Booking dibatalkan secara otomatis');
+  }
+
+  return db.transaction(async (tx) => {
+    const paymentOption = await tx.orm.public.PaymentOption.first({
+      id: paymentOptionId,
+      method: 'CASH',
+      isActive: true,
+    });
+    if (!paymentOption) {
+      throw unprocessable('Metode pembayaran cash tidak tersedia. Muat ulang pilihan pembayaran.');
+    }
+
+    const now = new Date();
+    const claimed = await tx.orm.public.Booking
+      .where({ id: bookingId, status: 'PENDING_PAYMENT' })
+      .where((row, { fns }) =>
+        fns.or(row.holdExpiresAt.isNull(), row.holdExpiresAt.gt(now)),
+      )
+      .updateAndCount({ status: 'CONFIRMED', holdExpiresAt: null });
+    if (claimed !== 1) {
+      throw conflict('Booking sudah diproses atau waktu pembayaran telah habis');
+    }
+
+    await tx.orm.public.BookingStatusEvent.create({
+      bookingId,
+      fromStatus: 'PENDING_PAYMENT',
+      toStatus: 'CONFIRMED',
+      note: 'Booking cash dikonfirmasi otomatis; pembayaran dilakukan di cabang',
+    });
+
+    let transaction = await tx.orm.public.Transaction.first({ bookingId });
+    if (!transaction) {
+      const items = await tx.orm.public.BookingItem.where({ bookingId }).all();
+      const totalAmountRupiah = items.reduce(
+        (total, item) => total + item.unitPriceRupiahSnapshot,
+        0,
+      );
+
+      transaction = await tx.orm.public.Transaction.create({
+        bookingId,
+        branchId: booking.branchId,
+        customerId: booking.customerId,
+        totalAmountRupiah,
+        status: 'PENDING',
+        items: (transactionItems) => transactionItems.create(
+          items.map((item) => ({
+            serviceId: item.serviceId,
+            nameSnapshot: item.serviceNameSnapshot,
+            quantity: 1,
+            unitPriceRupiahSnapshot: item.unitPriceRupiahSnapshot,
+          })),
+        ),
+      });
+    }
+
+    const payment = await tx.orm.public.Payment.create({
+      transactionId: transaction.id,
+      paymentOptionId: paymentOption.id,
+      method: 'CASH',
+      methodLabelSnapshot: paymentOption.label,
+      destinationSnapshot: 'Tunai di cabang saat layanan selesai',
+      status: 'PENDING',
+      amountRupiah: transaction.totalAmountRupiah,
+      statusEvents: (events) => events.create({
+        fromStatus: null,
+        toStatus: 'PENDING',
+        note: 'Menunggu pembayaran tunai di cabang',
+      }),
+    });
+
+    return { payment, transaction };
+  });
+}
+
 /**
  * Admin updates booking status.
  * On COMPLETED with a member customer, awards points.

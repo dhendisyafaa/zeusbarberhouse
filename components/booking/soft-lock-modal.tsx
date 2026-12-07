@@ -30,13 +30,19 @@ type PaymentProofResponse = {
 
 type PaymentOption = {
   id: string;
-  method: "BANK_TRANSFER" | "QRIS";
+  method: "CASH" | "BANK_TRANSFER" | "QRIS";
   label: string;
   bankName: string | null;
   accountNumber: string | null;
   accountHolder: string | null;
   instructions: string | null;
   qrImageUrl: string | null;
+};
+
+type CashPaymentResponse = {
+  bookingId: string;
+  bookingStatus: string;
+  paymentId: string;
 };
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -112,6 +118,38 @@ export function SoftLockModal({
         queryKey: publicQueryKeys.paymentOptions,
       }),
   });
+  const cashPaymentMutation = useMutation({
+    mutationFn: async ({
+      bookingId: targetBookingId,
+      paymentOptionId: targetPaymentOptionId,
+      accessToken,
+    }: {
+      bookingId: string;
+      paymentOptionId: string;
+      accessToken?: string;
+    }) =>
+      fetchApiData<CashPaymentResponse>(
+        `/api/public/bookings/${encodeURIComponent(targetBookingId)}/cash-payment`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(accessToken
+              ? { "X-Booking-Access-Token": accessToken }
+              : {}),
+          },
+          body: JSON.stringify({ paymentOptionId: targetPaymentOptionId }),
+        },
+      ),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: customerQueryKeys.bookings }),
+        queryClient.invalidateQueries({
+          queryKey: customerQueryKeys.transactions,
+        }),
+      ]);
+    },
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -146,6 +184,11 @@ export function SoftLockModal({
   const mutationForBooking = paymentMutation.variables?.bookingId === bookingId;
   const uploaded = paymentMutation.isSuccess && mutationForBooking;
   const uploadError = mutationForBooking ? paymentMutation.error : null;
+  const cashMutationForBooking =
+    cashPaymentMutation.variables?.bookingId === bookingId;
+  const cashConfirmed =
+    cashPaymentMutation.isSuccess && cashMutationForBooking;
+  const cashError = cashMutationForBooking ? cashPaymentMutation.error : null;
 
   const chooseFile = (selected: File | null) => {
     setFileError(null);
@@ -183,8 +226,10 @@ export function SoftLockModal({
               id="booking-payment-title"
               className="font-heading text-lg font-bold uppercase sm:text-xl"
             >
-              {uploaded
-                ? "Bukti menunggu verifikasi"
+              {uploaded || cashConfirmed
+                ? cashConfirmed
+                  ? "Booking terkonfirmasi"
+                  : "Bukti menunggu verifikasi"
                 : expired
                   ? "Waktu pembayaran habis"
                   : "Slot booking terkunci"}
@@ -200,15 +245,16 @@ export function SoftLockModal({
           </button>
         </header>
 
-        {uploaded ? (
+        {uploaded || cashConfirmed ? (
           <div className="space-y-4 py-4 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
             <h3 className="font-heading text-2xl font-bold uppercase">
-              Bukti berhasil dikirim
+              {cashConfirmed ? "Booking terkonfirmasi" : "Bukti berhasil dikirim"}
             </h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Booking kamu menunggu verifikasi admin. Simpan kode tiket untuk
-              referensi.
+              {cashConfirmed
+                ? "Booking cash tidak memerlukan persetujuan admin. Silakan bayar tunai di cabang saat layanan selesai."
+                : "Booking kamu menunggu verifikasi admin. Simpan kode tiket untuk referensi."}
             </p>
             <p className="border border-border bg-background p-3 font-mono text-sm">
               {ticketCode}
@@ -331,6 +377,10 @@ export function SoftLockModal({
                                 a.n. {option.accountHolder}
                               </span>
                             </>
+                          ) : option.method === "CASH" ? (
+                            <span className="block text-muted-foreground">
+                              Bayar tunai langsung di cabang saat layanan selesai.
+                            </span>
                           ) : option.qrImageUrl ? (
                             <Image
                               src={option.qrImageUrl}
@@ -358,51 +408,81 @@ export function SoftLockModal({
                 </div>
               )}
             </section>
-            <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Bukti pembayaran (JPEG, PNG, WebP · maks. 5 MB)
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(event) =>
-                  chooseFile(event.target.files?.[0] ?? null)
-                }
-                className="mt-2 w-full border border-border bg-background px-3 py-3 text-sm text-foreground"
-              />
-              {file && (
-                <span className="mt-2 block normal-case text-foreground">
-                  {file.name}
-                </span>
-              )}
-            </label>
-            {(validationError || uploadError) && (
+            {selectedOption?.method !== "CASH" && (
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Bukti pembayaran (JPEG, PNG, WebP · maks. 5 MB)
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) =>
+                    chooseFile(event.target.files?.[0] ?? null)
+                  }
+                  className="mt-2 w-full border border-border bg-background px-3 py-3 text-sm text-foreground"
+                />
+                {file && (
+                  <span className="mt-2 block normal-case text-foreground">
+                    {file.name}
+                  </span>
+                )}
+              </label>
+            )}
+            {(validationError || uploadError || cashError) && (
               <p
                 role="alert"
                 className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
               >
-                {validationError || uploadError?.message}
+                {validationError || uploadError?.message || cashError?.message}
               </p>
             )}
-            <button
-              type="button"
-              onClick={() =>
-                file &&
-                paymentMutation.mutate({
-                  bookingId,
-                  proof: file,
-                  paymentOptionId,
-                  accessToken: guestAccessToken,
-                })
-              }
-              disabled={
-                !file || !selectedOption || paymentMutation.isPending || expired
-              }
-              className="flex w-full items-center justify-center gap-2 bg-primary text-primary-foreground px-4 py-4 text-xs font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Upload className="h-4 w-4" />
-              {paymentMutation.isPending
-                ? "Mengirim bukti…"
-                : "Kirim bukti pembayaran"}
-            </button>
+            {selectedOption?.method === "CASH" ? (
+              <button
+                type="button"
+                onClick={() =>
+                  cashPaymentMutation.mutate({
+                    bookingId,
+                    paymentOptionId,
+                    accessToken: guestAccessToken,
+                  })
+                }
+                disabled={
+                  !selectedOption ||
+                  cashPaymentMutation.isPending ||
+                  paymentMutation.isPending ||
+                  expired
+                }
+                className="flex w-full items-center justify-center gap-2 bg-primary px-4 py-4 text-xs font-bold uppercase tracking-wider text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {cashPaymentMutation.isPending
+                  ? "Mengonfirmasi booking…"
+                  : "Konfirmasi booking cash"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  file &&
+                  paymentMutation.mutate({
+                    bookingId,
+                    proof: file,
+                    paymentOptionId,
+                    accessToken: guestAccessToken,
+                  })
+                }
+                disabled={
+                  !file ||
+                  !selectedOption ||
+                  paymentMutation.isPending ||
+                  cashPaymentMutation.isPending ||
+                  expired
+                }
+                className="flex w-full items-center justify-center gap-2 bg-primary px-4 py-4 text-xs font-bold uppercase tracking-wider text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Upload className="h-4 w-4" />
+                {paymentMutation.isPending
+                  ? "Mengirim bukti…"
+                  : "Kirim bukti pembayaran"}
+              </button>
+            )}
           </>
         )}
       </section>

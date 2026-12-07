@@ -8,7 +8,7 @@ import { adminQueryKeys, fetchAdminData } from "@/lib/admin/queries";
 
 type PaymentOption = {
   id: string;
-  method: "BANK_TRANSFER" | "QRIS";
+  method: "CASH" | "BANK_TRANSFER" | "QRIS";
   label: string;
   bankName: string | null;
   accountNumber: string | null;
@@ -160,7 +160,7 @@ export function AdminPaymentOptionsWorkbench() {
         <div className="mb-5">
           <h1 className="font-heading text-2xl font-bold uppercase">Metode pembayaran</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Kelola transfer bank dan QRIS untuk semua cabang. Opsi nonaktif tetap tersimpan untuk riwayat pembayaran.
+            Kelola pembayaran tunai, transfer bank, dan QRIS untuk semua cabang. Opsi nonaktif tetap tersimpan untuk riwayat pembayaran.
           </p>
         </div>
         <form onSubmit={submitForm} className="grid gap-4 md:grid-cols-2">
@@ -174,6 +174,7 @@ export function AdminPaymentOptionsWorkbench() {
               }}
               className="block w-full border border-border bg-background p-3 text-sm text-foreground"
             >
+              <option value="CASH">Tunai</option>
               <option value="BANK_TRANSFER">Transfer bank</option>
               <option value="QRIS">QRIS</option>
             </select>
@@ -185,7 +186,13 @@ export function AdminPaymentOptionsWorkbench() {
               maxLength={100}
               value={form.label}
               onChange={(event) => setForm({ ...form, label: event.target.value })}
-              placeholder={form.method === "QRIS" ? "Contoh: QRIS Zeus" : "Contoh: BCA"}
+              placeholder={
+                form.method === "CASH"
+                  ? "Contoh: Bayar tunai di cabang"
+                  : form.method === "QRIS"
+                    ? "Contoh: QRIS Zeus"
+                    : "Contoh: BCA"
+              }
               className="block w-full border border-border bg-background p-3 text-sm text-foreground"
             />
           </label>
@@ -204,7 +211,7 @@ export function AdminPaymentOptionsWorkbench() {
                 <input required value={form.accountHolder} onChange={(event) => setForm({ ...form, accountHolder: event.target.value })} className="block w-full border border-border bg-background p-3 text-sm text-foreground" />
               </label>
             </>
-          ) : (
+          ) : form.method === "QRIS" ? (
             <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground md:col-span-2">
               Gambar QRIS {editingId ? "(unggah untuk mengganti)" : ""}
               <input
@@ -217,6 +224,10 @@ export function AdminPaymentOptionsWorkbench() {
               />
               <span className="block normal-case text-muted-foreground">JPEG, PNG, atau WebP, maksimal 5 MB.</span>
             </label>
+          ) : (
+            <p className="text-sm text-muted-foreground md:col-span-2">
+              Booking akan langsung terkonfirmasi. Pelanggan membayar tunai di cabang saat layanan selesai.
+            </p>
           )}
           <label className="space-y-1 text-xs font-bold uppercase tracking-wider text-muted-foreground md:col-span-2">
             Instruksi (opsional)
@@ -279,7 +290,9 @@ export function AdminPaymentOptionsWorkbench() {
             <div className="min-w-0 flex-1 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <strong>{option.label}</strong>
-                <span className="border border-subtle px-2 py-0.5 text-[10px] uppercase">{option.method === "QRIS" ? "QRIS" : "Transfer bank"}</span>
+                <span className="border border-subtle px-2 py-0.5 text-[10px] uppercase">
+                  {option.method === "CASH" ? "Tunai" : option.method === "QRIS" ? "QRIS" : "Transfer bank"}
+                </span>
                 <span className={`px-2 py-0.5 text-[10px] uppercase ${option.isActive ? "bg-success/10 text-success" : "bg-muted text-subtle-foreground"}`}>
                   {option.isActive ? "Aktif" : "Nonaktif"}
                 </span>

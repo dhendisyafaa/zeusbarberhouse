@@ -28,7 +28,7 @@ export async function PATCH(
     if (!existing) throw notFound('Opsi pembayaran');
 
     const { input, file, bytes } = await readPaymentOptionUpload(request);
-    if (input.method === 'BANK_TRANSFER' && file) {
+    if (input.method !== 'QRIS' && file) {
       throw validationError('Gambar hanya dapat digunakan untuk metode QRIS');
     }
     if (input.method === 'QRIS' && !file && !existing.qrImagePath) {
@@ -47,9 +47,9 @@ export async function PATCH(
       uploaded = true;
     }
 
-    const qrImagePath = input.method === 'BANK_TRANSFER'
-      ? null
-      : newPath ?? existing.qrImagePath;
+    const qrImagePath = input.method === 'QRIS'
+      ? newPath ?? existing.qrImagePath
+      : null;
     const updated = await db.transaction(async (tx) =>
       tx.orm.public.PaymentOption
         .where({ id })

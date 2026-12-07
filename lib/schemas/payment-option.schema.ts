@@ -3,7 +3,7 @@ import { z } from 'zod';
 const optionalText = z.string().trim().max(500).transform((value) => value || null);
 
 export const paymentOptionInputSchema = z.object({
-  method: z.enum(['BANK_TRANSFER', 'QRIS']),
+  method: z.enum(['CASH', 'BANK_TRANSFER', 'QRIS']),
   label: z.string().trim().min(1).max(100),
   bankName: optionalText,
   accountNumber: z.string().trim().max(50).transform((value) => value || null),

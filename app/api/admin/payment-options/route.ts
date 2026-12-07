@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     if (input.method === 'QRIS' && (!file || !bytes)) {
       throw validationError('Gambar QRIS wajib diunggah');
     }
-    if (input.method === 'BANK_TRANSFER' && file) {
+    if (input.method !== 'QRIS' && file) {
       throw validationError('Gambar hanya dapat digunakan untuk metode QRIS');
     }
 
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
       option = await db.transaction(async (tx) =>
         tx.orm.public.PaymentOption.create({
           ...input,
-          qrImagePath: uploadedPath,
+          qrImagePath: input.method === 'QRIS' ? uploadedPath : null,
         }),
       );
     } catch (error) {
