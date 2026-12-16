@@ -1,33 +1,31 @@
-# Zeus BarberHouse — Project Documentation
+# Barbershop Booking Starter Kit
 
-Versi: 0.1.0  
-Status: Draft awal  
-Terakhir diperbarui: 6 November 2026
+> Working title. Final product name is still TBD.
 
-Dokumentasi ini menjadi baseline perencanaan dan pengembangan website serta management system Zeus BarberHouse.
+A developer-focused starter kit for building a branded barbershop booking website and management system.
 
-## Daftar dokumen
+## Product variants
 
-- `docs/prd.md` — kebutuhan produk, pengguna, scope, dan business rules.
-- `docs/design.md` — arah UI/UX, sitemap, design system, dan state antarmuka.
-- `docs/technical.md` — stack, arsitektur, lingkungan, dan keputusan teknis.
-- `docs/database.md` — rancangan awal entitas, relasi, dan aturan integritas data.
-- `docs/api.md` — rancangan endpoint dan kontrak API awal.
-- `docs/ai_context.md` — konteks ringkas untuk AI coding assistant.
-- `todo.md` — tahapan pekerjaan dan backlog awal.
+- **Core** — essential website, multi-branch booking flow, staff/service scheduling, booking management and one Admin Dashboard.
+- **Complete** — everything in Core plus optional modules such as memberships/loyalty, haircut inspiration catalog, careers and extended content/reporting.
 
-## Cara membaca status informasi
+See [Productization Plan](docs/productization-plan.md) for proposed scope and packaging. Variant boundaries must be implemented and verified before release.
 
-- **Confirmed**: sudah diputuskan atau disampaikan secara eksplisit.
-- **Proposed**: rekomendasi rancangan yang masih perlu persetujuan.
-- **TBD**: belum diketahui dan perlu dikonfirmasi.
-- **Assumption**: asumsi sementara untuk membantu perancangan; tidak boleh dianggap sebagai keputusan bisnis.
+## Project status
 
-## Prinsip dokumentasi
+This repository is being productized. It is not yet declared buyer-ready. Track work in [todo.md](todo.md) and the linked [GitHub Issues](https://github.com/dhendisyafaa/zeusbarberhouse/issues).
 
-1. `prd.md` menjadi sumber utama kebutuhan dan aturan bisnis.
-2. `technical.md` menjadi sumber utama keputusan teknologi dan arsitektur.
-3. `database.md` menjadi sumber utama rancangan skema data.
-4. `api.md` menjadi sumber utama kontrak endpoint.
-5. Jika keputusan berubah, perbarui dokumen sumbernya dan dokumen lain yang terdampak.
-6. Jangan mengimplementasikan aturan bisnis berstatus TBD seolah-olah sudah disetujui klien.
+## Documentation
+
+- [Productization plan](docs/productization-plan.md)
+- [AI agent execution guide](docs/ai-agent-execution.md)
+- [Productization backlog](todo.md)
+- [Repository agent instructions](AGENTS.md)
+
+Buyer setup, environment variables, database, deployment, API and troubleshooting documentation will be added and verified as part of the documentation issue.
+
+## Development
+
+Read [AGENTS.md](AGENTS.md) before making changes. This repository currently uses a Next.js version with breaking changes; follow its instruction to consult the installed Next.js documentation before modifying framework APIs.
+
+Do not assume that the existing environment or database is production-safe. Use isolated local/test credentials for development.
